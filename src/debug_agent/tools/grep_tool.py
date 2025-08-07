@@ -13,7 +13,7 @@ from typing import List, Optional, Dict, Any, Literal
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class GrepInput(BaseModel):
@@ -34,14 +34,16 @@ class GrepInput(BaseModel):
     head_limit: Optional[int] = Field(default=None, description="Limit output to first N lines/entries")
     multiline: Optional[bool] = Field(default=False, description="Enable multiline mode where patterns can span lines")
 
-    @validator('pattern')
+    @field_validator('pattern')
+    @classmethod
     def validate_pattern(cls, v):
         """Validate that pattern is not empty"""
         if not v or not v.strip():
             raise ValueError("Pattern cannot be empty")
         return v.strip()
 
-    @validator('path')
+    @field_validator('path')
+    @classmethod
     def validate_path(cls, v):
         """Validate path if provided"""
         if v is not None:
@@ -55,7 +57,8 @@ class GrepInput(BaseModel):
         
         return v
 
-    @validator('B', 'A', 'C', 'head_limit')
+    @field_validator('B', 'A', 'C', 'head_limit')
+    @classmethod
     def validate_positive_numbers(cls, v):
         """Validate that numeric parameters are positive"""
         if v is not None and v < 0:

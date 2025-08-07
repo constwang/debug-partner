@@ -13,7 +13,7 @@ from typing import List, Optional, Dict, Any
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class GlobInput(BaseModel):
@@ -24,14 +24,16 @@ class GlobInput(BaseModel):
         description="The directory to search in. If not specified, the current working directory will be used"
     )
 
-    @validator('pattern')
+    @field_validator('pattern')
+    @classmethod
     def validate_pattern(cls, v):
         """Validate that pattern is not empty"""
         if not v or not v.strip():
             raise ValueError("Pattern cannot be empty")
         return v.strip()
 
-    @validator('path')
+    @field_validator('path')
+    @classmethod
     def validate_path(cls, v):
         """Validate path if provided"""
         if v is not None:

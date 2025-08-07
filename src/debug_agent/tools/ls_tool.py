@@ -14,7 +14,7 @@ from typing import List, Optional, Dict, Any, Union
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class LSInput(BaseModel):
@@ -22,7 +22,8 @@ class LSInput(BaseModel):
     path: str = Field(..., description="The absolute path to the directory to list (must be absolute, not relative)")
     ignore: Optional[List[str]] = Field(default=None, description="List of glob patterns to ignore")
 
-    @validator('path')
+    @field_validator('path')
+    @classmethod
     def validate_absolute_path(cls, v):
         """Validate that path is absolute and exists"""
         if not v or not v.strip():
@@ -42,7 +43,8 @@ class LSInput(BaseModel):
         
         return v
 
-    @validator('ignore')
+    @field_validator('ignore')
+    @classmethod
     def validate_ignore_patterns(cls, v):
         """Validate ignore patterns are not empty"""
         if v is not None:

@@ -127,6 +127,33 @@ from .multi_edit_tool import (
     COMMON_MULTI_EDIT_PATTERNS
 )
 
+from .task_tool import (
+    TaskTool,
+    TaskInput,
+    TaskResult,
+    SubAgentType,
+    create_task_tool,
+    create_simple_task,
+    create_slash_command_task,
+    get_task_pattern,
+    list_task_patterns,
+    COMMON_TASK_PATTERNS
+)
+
+from .exit_plan_mode_tool import (
+    ExitPlanModeTool,
+    ExitPlanModeInput,
+    PlanningSession,
+    ExitReason,
+    create_exit_plan_mode_tool,
+    create_simple_exit,
+    create_exit_with_save,
+    create_force_exit,
+    get_exit_pattern,
+    list_exit_patterns,
+    COMMON_EXIT_PATTERNS
+)
+
 # Version information
 __version__ = "1.0.0"
 __author__ = "Debug Partner Team"
@@ -246,6 +273,31 @@ __all__ = [
     "get_multi_edit_pattern",
     "list_multi_edit_patterns",
     "COMMON_MULTI_EDIT_PATTERNS",
+    
+    # Task tool classes and functions
+    "TaskTool",
+    "TaskInput",
+    "TaskResult",
+    "SubAgentType",
+    "create_task_tool",
+    "create_simple_task",
+    "create_slash_command_task",
+    "get_task_pattern",
+    "list_task_patterns",
+    "COMMON_TASK_PATTERNS",
+    
+    # Exit Plan Mode tool classes and functions
+    "ExitPlanModeTool",
+    "ExitPlanModeInput",
+    "PlanningSession",
+    "ExitReason",
+    "create_exit_plan_mode_tool",
+    "create_simple_exit",
+    "create_exit_with_save",
+    "create_force_exit",
+    "get_exit_pattern",
+    "list_exit_patterns",
+    "COMMON_EXIT_PATTERNS",
     
     # Package metadata
     "__version__",

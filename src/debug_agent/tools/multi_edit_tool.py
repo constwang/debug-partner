@@ -12,7 +12,7 @@ from typing import List, Dict, Set, Optional, Any
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class EditOperation(BaseModel):
@@ -21,18 +21,19 @@ class EditOperation(BaseModel):
     new_string: str = Field(..., description="The text to replace it with")
     replace_all: bool = Field(default=False, description="Replace all occurences of old_string (default false)")
 
-    @validator('old_string')
+    @field_validator('old_string')
+    @classmethod
     def validate_old_string(cls, v):
         """Validate old_string is not empty for normal edits"""
         # Note: empty old_string is allowed for new file creation
         return v
 
-    @validator('new_string')
-    def validate_new_string_different(cls, v, values):
+    @model_validator(mode='after')
+    def validate_new_string_different(self):
         """Validate that new_string is different from old_string"""
-        if 'old_string' in values and v == values['old_string']:
+        if hasattr(self, 'old_string') and hasattr(self, 'new_string') and self.new_string == self.old_string:
             raise ValueError("new_string must be different from old_string")
-        return v
+        return self
 
 
 class MultiEditInput(BaseModel):
@@ -40,7 +41,8 @@ class MultiEditInput(BaseModel):
     file_path: str = Field(..., description="The absolute path to the file to modify")
     edits: List[EditOperation] = Field(..., min_items=1, description="Array of edit operations to perform sequentially on the file")
 
-    @validator('file_path')
+    @field_validator('file_path')
+    @classmethod
     def validate_absolute_path(cls, v):
         """Validate that file path is absolute"""
         if not v or not v.strip():
@@ -54,7 +56,8 @@ class MultiEditInput(BaseModel):
         
         return v
 
-    @validator('edits')
+    @field_validator('edits')
+    @classmethod
     def validate_edits_not_empty(cls, v):
         """Validate that edits list is not empty"""
         if not v:

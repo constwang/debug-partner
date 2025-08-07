@@ -15,7 +15,7 @@ from pathlib import Path
 from enum import Enum
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class TodoStatus(str, Enum):
@@ -41,7 +41,8 @@ class TodoItem(BaseModel):
     created_at: Optional[str] = Field(default=None, description="When the todo was created")
     updated_at: Optional[str] = Field(default=None, description="When the todo was last updated")
 
-    @validator('id')
+    @field_validator('id')
+    @classmethod
     def validate_id(cls, v):
         """Ensure ID is not empty"""
         if not v or not v.strip():

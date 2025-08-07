@@ -12,7 +12,7 @@ from typing import Optional, Dict, Any, List, Tuple
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class ReadInput(BaseModel):
@@ -21,7 +21,8 @@ class ReadInput(BaseModel):
     offset: Optional[int] = Field(default=None, description="The line number to start reading from. Only provide if the file is too large to read at once")
     limit: Optional[int] = Field(default=None, description="The number of lines to read. Only provide if the file is too large to read at once")
 
-    @validator('file_path')
+    @field_validator('file_path')
+    @classmethod
     def validate_absolute_path(cls, v):
         """Validate that file path is absolute"""
         if not v or not v.strip():
@@ -35,14 +36,16 @@ class ReadInput(BaseModel):
         
         return v
 
-    @validator('offset')
+    @field_validator('offset')
+    @classmethod
     def validate_offset(cls, v):
         """Validate offset is positive"""
         if v is not None and v < 1:
             raise ValueError("Offset must be >= 1 (line numbers start at 1)")
         return v
 
-    @validator('limit')
+    @field_validator('limit')
+    @classmethod
     def validate_limit(cls, v):
         """Validate limit is positive"""
         if v is not None and v < 1:

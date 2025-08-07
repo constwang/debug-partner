@@ -12,7 +12,7 @@ from typing import Dict, Set, Optional, Any
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class WriteInput(BaseModel):
@@ -20,7 +20,8 @@ class WriteInput(BaseModel):
     file_path: str = Field(..., description="The absolute path to the file to write (must be absolute, not relative)")
     content: str = Field(..., description="The content to write to the file")
 
-    @validator('file_path')
+    @field_validator('file_path')
+    @classmethod
     def validate_absolute_path(cls, v):
         """Validate that file path is absolute"""
         if not v or not v.strip():
@@ -34,7 +35,8 @@ class WriteInput(BaseModel):
         
         return v
 
-    @validator('content')
+    @field_validator('content')
+    @classmethod
     def validate_content(cls, v):
         """Validate content (can be empty but not None)"""
         if v is None:

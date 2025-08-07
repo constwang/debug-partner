@@ -19,7 +19,7 @@ from pathlib import Path
 from enum import Enum
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class CommandSecurity(str, Enum):
@@ -41,17 +41,32 @@ class BashInput(BaseModel):
     )
     description: str = Field(
         ..., 
-        description="Clear, concise description of what this command does in 5-10 words"
+        description="""
+         Clear, concise description of what this command does in 5-10 words. Examples:
+        Input: ls
+        Output: Lists files in current directory
+
+        Input: git status
+        Output: Shows working tree status
+
+        Input: npm install
+        Output: Installs package dependencies
+
+        Input: mkdir foo
+        Output: Creates directory 'foo'
+        """
     )
 
-    @validator('command')
+    @field_validator('command')
+    @classmethod
     def validate_command(cls, v):
         """Basic command validation"""
         if not v or not v.strip():
             raise ValueError("Command cannot be empty")
         return v.strip()
 
-    @validator('description')
+    @field_validator('description')
+    @classmethod
     def validate_description(cls, v):
         """Validate description length and content"""
         if not v or not v.strip():

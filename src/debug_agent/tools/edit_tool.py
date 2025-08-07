@@ -11,7 +11,7 @@ from typing import Dict, Set, Optional, List
 from pathlib import Path
 
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class EditInput(BaseModel):
@@ -21,7 +21,8 @@ class EditInput(BaseModel):
     new_string: str = Field(..., description="The text to replace it with (must be different from old_string)")
     replace_all: bool = Field(default=False, description="Replace all occurences of old_string (default false)")
 
-    @validator('file_path')
+    @field_validator('file_path')
+    @classmethod
     def validate_file_path(cls, v):
         """Validate that file path is absolute and reasonable"""
         if not v or not v.strip():
@@ -33,19 +34,20 @@ class EditInput(BaseModel):
         
         return v.strip()
 
-    @validator('old_string')
+    @field_validator('old_string')
+    @classmethod
     def validate_old_string(cls, v):
         """Validate old_string is not empty"""
         if not v:
             raise ValueError("old_string cannot be empty")
         return v
 
-    @validator('new_string')
-    def validate_new_string_different(cls, v, values):
+    @model_validator(mode='after')
+    def validate_new_string_different(self):
         """Validate that new_string is different from old_string"""
-        if 'old_string' in values and v == values['old_string']:
+        if hasattr(self, 'old_string') and hasattr(self, 'new_string') and self.new_string == self.old_string:
             raise ValueError("new_string must be different from old_string")
-        return v
+        return self
 
 
 class EditTool(BaseTool):
